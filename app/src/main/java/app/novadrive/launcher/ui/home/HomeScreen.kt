@@ -49,6 +49,7 @@ import app.novadrive.launcher.R
 import app.novadrive.launcher.apps.ResolvedShortcut
 import app.novadrive.launcher.media.MediaState
 import app.novadrive.launcher.media.NowPlaying
+import app.novadrive.launcher.system.HomeWatcher
 import app.novadrive.launcher.settings.Settings
 import app.novadrive.launcher.settings.ShortcutSlot
 import app.novadrive.launcher.settings.WallpaperChoice
@@ -149,22 +150,37 @@ private fun Wallpaper(loader: WallpaperLoader, choice: WallpaperChoice) {
 private fun TopBar(vm: LauncherViewModel, actions: LauncherActions, onPhoto: Boolean, brand: Boolean) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         ClockBlock(vm, onPhoto, Modifier.weight(1f))
-        if (brand) {
-            Image(
-                painterResource(R.drawable.logo_brand),
-                contentDescription = stringResource(R.string.brand_logo_description),
-                modifier = Modifier.height(34.dp),
-                contentScale = ContentScale.Fit,
-            )
-        } else {
-            Text(
-                "NOVADRIVE",
-                style = MaterialTheme.typography.titleMedium.copy(letterSpacing = 6.sp, fontWeight = FontWeight.Light).onPhoto(onPhoto),
-                color = Color.White.copy(alpha = 0.9f),
-            )
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            if (brand) {
+                Image(
+                    painterResource(R.drawable.logo_brand),
+                    contentDescription = stringResource(R.string.brand_logo_description),
+                    modifier = Modifier.height(34.dp),
+                    contentScale = ContentScale.Fit,
+                )
+            } else {
+                Text(
+                    "NOVADRIVE",
+                    style = MaterialTheme.typography.titleMedium.copy(letterSpacing = 6.sp, fontWeight = FontWeight.Light).onPhoto(onPhoto),
+                    color = Color.White.copy(alpha = 0.9f),
+                )
+            }
+            SetupPill(vm)
         }
         WeatherBlock(vm, actions, onPhoto, Modifier.weight(1f))
     }
+}
+
+/** Some sozinho quando notificações e vigia estiverem ligados. */
+@Composable
+private fun SetupPill(vm: LauncherViewModel) {
+    val media by vm.media.collectAsStateWithLifecycle()
+    val watcher by HomeWatcher.connected.collectAsStateWithLifecycle()
+    val s by vm.settings.collectAsStateWithLifecycle()
+    val missing = (if (media == MediaState.NoPermission) 1 else 0) + (if (s?.replaceOemHome != false && !watcher) 1 else 0)
+    if (missing == 0) return
+    Spacer(Modifier.height(6.dp))
+    PillButton("Concluir configuração ($missing)", { vm.open(Screen.Setup) }, primary = true)
 }
 
 @Composable

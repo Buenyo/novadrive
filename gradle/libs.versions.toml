@@ -10,6 +10,8 @@ datastore = "1.2.1"                # minSdk 23
 profileinstaller = "1.4.1"         # minSdk 21
 junit = "4.13.2"
 orgJson = "20260814"
+androidxTestRunner = "1.6.2"       # só androidTest (não entra no APK)
+androidxTestExtJunit = "1.2.1"
 
 [libraries]
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
@@ -23,6 +25,8 @@ androidx-datastore-preferences = { group = "androidx.datastore", name = "datasto
 androidx-profileinstaller = { group = "androidx.profileinstaller", name = "profileinstaller", version.ref = "profileinstaller" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 org-json = { group = "org.json", name = "json", version.ref = "orgJson" }
+androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "androidxTestRunner" }
+androidx-test-ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxTestExtJunit" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

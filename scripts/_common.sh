@@ -15,7 +15,8 @@ need_adb() {
   fi
 }
 
-ash() { adb shell "$@" | tr -d '\r'; }
+# </dev/null: o adb shell lê o stdin e "comeria" as respostas dos confirm.
+ash() { adb shell "$@" </dev/null | tr -d '\r'; }
 
 # Pacote instalado (release tem prioridade sobre debug).
 installed_pkg() {

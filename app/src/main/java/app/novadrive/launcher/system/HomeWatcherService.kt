@@ -3,7 +3,6 @@ package app.novadrive.launcher.system
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent
 import android.os.SystemClock
-import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import app.novadrive.launcher.NovaDriveApp
 
@@ -18,7 +17,6 @@ class HomeWatcherService : AccessibilityService() {
     private val container get() = (application as NovaDriveApp).container
     private var oem: Set<String> = emptySet()
     private var oemAt = 0L
-    private var lastJump = 0L
 
     override fun onServiceConnected() {
         HomeWatcher.setConnected(true)
@@ -31,14 +29,8 @@ class HomeWatcherService : AccessibilityService() {
         if (pkg == packageName) return
         refreshOem(force = false)
         val now = SystemClock.elapsedRealtime()
-        if (!HomeWatcher.onWindow(pkg, oem, container.settings.current.replaceOemHome, now, lastJump)) return
-        // NovaDrive em modo de segurança: devolver o usuário a ele criaria uma armadilha.
-        if (CrashGuard.isLooping(this)) return
-        lastJump = now
-        try {
-            startActivity(HomeWatcher.homeIntent(this))
-        } catch (e: RuntimeException) {
-            Log.w(Diagnostics.TAG, "Vigia: não abriu o NovaDrive", e)
+        if (HomeWatcher.onWindow(pkg, oem, container.settings.current.replaceOemHome, now, HomeWatcher.lastJump)) {
+            HomeWatcher.jump(this, now)
         }
     }
 

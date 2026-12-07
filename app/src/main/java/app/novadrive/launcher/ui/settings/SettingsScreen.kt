@@ -75,6 +75,9 @@ fun SettingsScreen(vm: LauncherViewModel, actions: LauncherActions, s: Settings)
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 32.dp),
         ) {
+            section("Configuração guiada") {
+                Row_("Configuração passo a passo", "Música na tela inicial, botão HOME, Android Auto automático e ZLink", onClick = { vm.open(Screen.Setup) })
+            }
             section("Aparência") {
                 Options("Tema", ThemeMode.entries, s.theme, { it.label }, repo::setTheme)
                 Hint("Automático: escuro do pôr ao nascer do sol (pelo clima) ou das 18h às 6h.")

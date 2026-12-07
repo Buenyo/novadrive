@@ -74,6 +74,10 @@ scripts/zlink.sh enable    # desfaz
 
 - **[FATO]** Existe a opção "Listen for USB Devices" (o pedido de permissão USB do Android vem ligado por
   padrão) e listas de permissão/bloqueio de dispositivos USB. Deixe "ouvir dispositivos USB" ligado.
+- **[FATO, código v3.5]** Para abrir e conectar sozinho ao ligar o cabo, como o ZLink fazia, ligue também
+  **Início automático por USB** e **Conectar dispositivo USB automaticamente**. As duas vêm desligadas.
+  O NovaDrive prepara um arquivo que liga tudo de uma vez: Configurações → *Configuração passo a
+  passo* → passo 3. Importação testada no emulador: as quatro chaves gravadas no app.
 
 ## 4. Configurações para tentar no Allwinner T3
 

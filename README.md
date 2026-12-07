@@ -41,31 +41,76 @@ scripts/perf.sh                  # mede abertura a frio e RAM
 
 Para definir como launcher padrão: aperte **HOME** na central → escolha **NovaDrive** → **Sempre**.
 
-## Botão HOME abrindo o launcher do fabricante
+## Configuração na central
 
-Nesta central o botão HOME pode abrir o launcher do fabricante (app "Launcher" 1.1.1.5, de sistema)
-mesmo com "App de início = NovaDrive". Para isso existe o **Vigia da tela inicial**, um serviço de
-acessibilidade:
+O NovaDrive mostra na HOME o botão **Concluir configuração (n)** enquanto faltar algo. Ele abre a
+tela **Configuração**, que também fica em Configurações → *Configuração passo a passo*. Cada passo
+tem um botão que leva à tela certa, e os passos 1 e 2 ficam verdes sozinhos quando estão certos.
 
-1. NovaDrive → Configurações → *Tela inicial do fabricante* → toque em **Serviço de acessibilidade**.
-2. Na tela do Android, ative **NovaDrive — vigia da tela inicial** e confirme.
-   Se o firmware esconder essa tela: `scripts/home-watcher.sh on`.
-3. Volte ao NovaDrive: o item deve mostrar **Ativo**. Aperte HOME para testar.
+| Passo | Para quê | Como |
+|---|---|---|
+| 1. Música na tela inicial | Cartão "Tocando agora" | Acesso às notificações → *NovaDrive — controles de mídia* |
+| 2. Botão HOME sempre no NovaDrive | Tirar o launcher do fabricante da frente | Acessibilidade → *NovaDrive — vigia da tela inicial* |
+| 3. Android Auto automático | Abrir sozinho ao ligar o cabo, conectar e mandar a música | Botão **Preparar arquivo** + importar no Open Headunit |
+| 4. ZLink (se instalado) | Não pegar o cabo antes do Open Headunit | Apps → ZLink → *Abrir por padrão* → **Limpar padrões** |
 
-Como funciona:
+### Tudo de uma vez, pelo computador (recomendado se tiver ADB)
 
-- O vigia recebe só o evento "janela mudou" e lê só o **nome do pacote** dela. Não lê o conteúdo da tela.
-- O launcher do fabricante é detectado na hora, sem nome fixo no código: é qualquer app com
-  `MAIN` + `HOME` que não seja o NovaDrive, ignorando as telas de emergência do sistema (prioridade
-  negativa). O pacote detectado aparece em Configurações, para conferência.
-- Quando esse pacote vem para a frente, o NovaDrive é reaberto. Há um intervalo mínimo de 500 ms
-  entre reaberturas, para não entrar em loop.
+```bash
+scripts/setup-car.sh
+```
+
+O script:
+
+- instala o NovaDrive;
+- dá a ele a permissão `WRITE_SECURE_SETTINGS`, com a qual o próprio NovaDrive liga os passos 1 e 2
+  e religa o vigia se o sistema o parar;
+- define o NovaDrive como tela inicial;
+- grava o arquivo do Open Headunit em `Download/`;
+- **pergunta** se deve desativar o launcher do fabricante e o ZLink.
+
+Tudo é reversível. Veja o [Caminho de volta](#caminho-de-volta-obrigatório).
+
+### Open Headunit automático (passo 3)
+
+**[FATO, código do Open Headunit 3.5]** Estas quatro opções controlam o comportamento parecido com
+o ZLink. Três delas vêm **desligadas**:
+
+| Opção (nome no app em pt-BR) | Padrão | Efeito |
+|---|---|---|
+| Áudio → Faixa atual do AA na sessão de mídia | desligada | Título, artista e capa no cartão do NovaDrive |
+| Automação → Início automático → Ouvir dispositivos USB | ligada | Percebe o celular no cabo |
+| Automação → Início automático → Início automático por USB | desligada | Abre o Open Headunit ao ligar o cabo |
+| Automação → Auto-Conexão → Conectar dispositivo USB automaticamente | desligada | Conecta sem tocar no botão USB |
+
+O botão **Preparar arquivo** grava `Download/open-headunit-settings-<data>.json`, no mesmo formato
+do backup do Open Headunit, só com essas quatro chaves ligadas. Para importar: Open Headunit →
+Configurações → Backup → **Importar configurações** → **Importar de Downloads** → toque no arquivo.
+A importação muda só essas chaves.
+
+### Como o NovaDrive volta para a frente
+
+Nesta central o botão HOME abre o launcher do fabricante (app "Launcher" 1.1.1.5, de sistema), mesmo
+com o NovaDrive como padrão. Há três camadas, da melhor para a pior:
+
+1. **Desativar o launcher do fabricante** (`scripts/oem-launcher.sh disable`, por ADB): o HOME vai
+   direto ao NovaDrive, **na hora**. O pacote é detectado na central, sem nome fixo no código.
+2. **Vigia da tela inicial** (acessibilidade): quando o launcher do fabricante vem para a frente, o
+   NovaDrive volta. O vigia lê só o nome do pacote da janela, nunca o conteúdo.
+3. **Aviso do botão HOME** (`CLOSE_SYSTEM_DIALOGS` com `reason=homekey`, do AOSP): funciona mesmo sem a
+   acessibilidade, desde que o processo do NovaDrive esteja vivo.
+
+**[FATO, medido no Android 7]** Com as camadas 2 e 3, o NovaDrive volta **cerca de 5 s** depois do
+HOME. O Android 7 segura por 5 s a abertura de telas por apps que não são do sistema depois de um HOME
+(`APP_SWITCH_DELAY`); nenhum app sem root escapa disso. Só a camada 1 elimina a espera.
+
+Outros detalhes:
+
 - Os botões **Abrir \<launcher original\>** do NovaDrive continuam funcionando. O vigia deixa o
   launcher aberto até você sair dele.
-- Ao ligar a central (`BOOT_COMPLETED` ou `QUICKBOOT_POWERON`), o NovaDrive também é aberto.
-- Com o NovaDrive em modo de segurança, o vigia não faz nada.
-- A chave **Substituir tela inicial do fabricante** desliga o vigia e a abertura no boot. Ela vem
-  ligada; o vigia em si só funciona depois que você o ativa no Android.
+- Ao ligar a central (`BOOT_COMPLETED` ou `QUICKBOOT_POWERON`), o NovaDrive abre.
+- Em modo de segurança, nada disso age.
+- A chave **Substituir tela inicial do fabricante** desliga as camadas 2 e 3 e a abertura no boot.
 
 ## Caminho de volta (OBRIGATÓRIO)
 
@@ -93,6 +138,9 @@ de `docs/device-info.txt`). Há várias formas de voltar, da mais simples para a
 
 Se a central só tiver o NovaDrive e o original como telas iniciais, as opções 4 e 5 fazem o Android
 voltar sozinho ao original.
+
+**Reativar o launcher do fabricante** (se usou o `setup-car.sh` ou o `oem-launcher.sh`):
+`scripts/oem-launcher.sh enable`. **ZLink:** `scripts/zlink.sh enable`.
 
 **Desligar o vigia da tela inicial** (faça isso antes das opções 3 a 6, senão o HOME continua
 voltando ao NovaDrive):
@@ -163,6 +211,10 @@ notificações. Durante o Android Auto, a sessão é a do **Open Headunit**.
   receptor de boot. `QUICKBOOT_POWERON` não é protegida, então outro app pode enviá-la. O único efeito
   é abrir a HOME.
 - O serviço de acessibilidade não lê o conteúdo das janelas (`canRetrieveWindowContent=false`).
+- `WRITE_SECURE_SETTINGS` só existe se for concedida por ADB (`setup-car.sh`). O NovaDrive a usa
+  apenas para incluir os **próprios** serviços nas listas de notificações e acessibilidade,
+  preservando os outros apps.
+- `WRITE_EXTERNAL_STORAGE` (só até o Android 9) é pedida apenas ao tocar em **Preparar arquivo**.
 - **Rede instável no carro:** cache de clima de 30 min; nova tentativa quando a rede volta (hotspot
   do celular); espera progressiva de 1 a 30 min; aviso quando a data/hora da central está errada
   (central sem bateria de RTC quebra o HTTPS).
@@ -180,7 +232,8 @@ app/src/main/java/app/novadrive/launcher/
   settings/             DataStore
   system/               CrashGuard, relógio/rede, diagnóstico, vigia da tela inicial, boot
   ui/                   Compose: home, gaveta, configurações, onboarding, tema
-scripts/                discover, install, logs, perf, zlink, grant-notifications, home-watcher, make-keystore
+scripts/                setup-car, discover, install, logs, perf, zlink, oem-launcher, grant-notifications,
+                        home-watcher, make-keystore
 docs/                   adb-setup, open-headunit, device-info (gerado)
 ```
 

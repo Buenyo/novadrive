@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -28,6 +29,7 @@ sealed interface Screen {
     data object NotificationAccess : Screen
     data object HeadunitHelp : Screen
     data object MediaDiagnostics : Screen
+    data object Setup : Screen
     data class Picker(val target: PickTarget) : Screen
 }
 
@@ -61,6 +63,19 @@ class LauncherViewModel(val c: AppContainer) : ViewModel() {
     val headunit: StateFlow<AppEntry?> = combine(apps, settings) { list, s ->
         Resolution.headunit(s?.headunitComponent, list.orEmpty())
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** ZLink instalado (o app de espelhamento do fabricante), para o passo "tirar o ZLink do USB". */
+    val zlink: StateFlow<AppEntry?> = apps.map { list ->
+        list.orEmpty().firstOrNull { it.packageName.contains("zlink", ignoreCase = true) || it.label.contains("zlink", ignoreCase = true) }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    private val _presetFile = MutableStateFlow<String?>(null)
+    /** Nome do arquivo do Open Headunit gravado nesta sessão (mostrado no passo 3). */
+    val presetFile: StateFlow<String?> = _presetFile.asStateFlow()
+
+    fun onPresetWritten(name: String) {
+        _presetFile.value = name
+    }
 
     private val _query = MutableStateFlow("")
     val query: StateFlow<String> = _query.asStateFlow()

@@ -23,6 +23,7 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "0.1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
@@ -102,4 +103,8 @@ dependencies {
     testImplementation(libs.junit)
     // org.json real na JVM (o android.jar dos testes só tem stubs).
     testImplementation(libs.org.json)
+
+    // Teste no aparelho/emulador: sessão de mídia real → cartão "Tocando agora".
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.ext.junit)
 }

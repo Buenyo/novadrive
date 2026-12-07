@@ -2,8 +2,10 @@ package app.novadrive.launcher
 
 import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.os.Bundle
+import android.util.Log
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -11,6 +13,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -18,8 +21,10 @@ import androidx.activity.viewModels
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import app.novadrive.launcher.apps.AppEntry
+import app.novadrive.launcher.apps.HeadunitPreset
 import app.novadrive.launcher.system.CrashGuard
 import app.novadrive.launcher.system.Diagnostics
+import app.novadrive.launcher.system.HomeWatcher
 import app.novadrive.launcher.ui.LauncherActions
 import app.novadrive.launcher.ui.LauncherViewModel
 import app.novadrive.launcher.ui.NovaDriveRoot
@@ -33,6 +38,10 @@ class MainActivity : ComponentActivity(), LauncherActions {
         }
     }
     private var safeMode = false
+
+    private val storagePermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) writeHeadunitPreset() else toast("Sem permissão para gravar o arquivo")
+    }
 
     private val locationPermission = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         container.weather.refreshNow()
@@ -62,6 +71,12 @@ class MainActivity : ComponentActivity(), LauncherActions {
     override fun onResume() {
         super.onResume()
         if (!safeMode) vm.onResume()
+        HomeWatcher.foreground = !safeMode
+    }
+
+    override fun onPause() {
+        HomeWatcher.foreground = false
+        super.onPause()
     }
 
     override fun onStop() {
@@ -121,6 +136,26 @@ class MainActivity : ComponentActivity(), LauncherActions {
     override fun requestLocationPermission() {
         locationPermission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
     }
+
+    override fun prepareHeadunitPreset() {
+        if (checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED) {
+            writeHeadunitPreset()
+        } else {
+            storagePermission.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        }
+    }
+
+    private fun writeHeadunitPreset() {
+        try {
+            val f = HeadunitPreset.write()
+            vm.onPresetWritten(f.name)
+        } catch (e: java.io.IOException) {
+            Log.w(Diagnostics.TAG, "Não gravou o arquivo do Open Headunit", e)
+            toast("Não foi possível gravar o arquivo")
+        }
+    }
+
+    private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
 
     override fun openPlayer() {
         if (container.media.openPlayer()) return

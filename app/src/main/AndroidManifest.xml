@@ -11,6 +11,12 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <!-- Abrir o NovaDrive ao ligar a central (desligável em Configurações). -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Só é concedida por ADB (scripts/setup-car.sh). Com ela, o NovaDrive liga sozinho o acesso às
+         notificações e o vigia da tela inicial. Sem ela, nada muda. -->
+    <!-- Só para gravar em Download/ o arquivo de configuração do Open Headunit (botão em Configuração). -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
 
     <!-- Central não tem tela de toque obrigatória nem GPS garantido: não restringir instalação. -->
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />

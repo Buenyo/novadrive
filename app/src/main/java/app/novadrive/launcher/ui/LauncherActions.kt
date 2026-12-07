@@ -16,4 +16,6 @@ interface LauncherActions {
     fun openOtherHome(app: AppEntry)
     fun requestLocationPermission()
     fun openPlayer()
+    /** Grava em Download/ o arquivo que o Open Headunit importa (pede permissão de armazenamento). */
+    fun prepareHeadunitPreset()
 }

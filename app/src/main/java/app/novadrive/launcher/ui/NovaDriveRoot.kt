@@ -21,6 +21,7 @@ import app.novadrive.launcher.ui.drawer.AppDrawerScreen
 import app.novadrive.launcher.ui.home.HomeScreen
 import app.novadrive.launcher.ui.onboarding.HeadunitHelpScreen
 import app.novadrive.launcher.ui.onboarding.NotificationAccessScreen
+import app.novadrive.launcher.ui.onboarding.SetupScreen
 import app.novadrive.launcher.ui.settings.MediaDiagnosticsScreen
 import app.novadrive.launcher.ui.settings.SettingsScreen
 import app.novadrive.launcher.ui.theme.DarkColors
@@ -60,11 +61,11 @@ fun NovaDriveRoot(vm: LauncherViewModel, actions: LauncherActions, onFirstFrame:
         withFrameNanos { }
         onFirstFrame()
     }
-    // Primeira vez sem permissão: mostra a explicação uma vez (depois só pelo cartão).
+    // Primeira vez sem permissão: abre a configuração guiada uma vez (depois pelo botão da HOME).
     LaunchedEffect(media, s.notificationPromptShown) {
         if (!s.notificationPromptShown && media == MediaState.NoPermission) {
             vm.c.settings.setNotificationPromptShown()
-            vm.open(Screen.NotificationAccess)
+            vm.open(Screen.Setup)
         }
     }
     BackHandler { vm.back() }
@@ -96,6 +97,7 @@ private fun Secondary(scr: Screen, vm: LauncherViewModel, actions: LauncherActio
         Screen.Apps -> AppDrawerScreen(vm, onBack = vm::back, onOpen = actions::launch, onLongPress = actions::openAppInfo)
         Screen.Settings -> SettingsScreen(vm, actions, s)
         Screen.MediaDiagnostics -> MediaDiagnosticsScreen(vm)
+        Screen.Setup -> SetupScreen(vm, actions)
         Screen.NotificationAccess -> NotificationAccessScreen(ctx.packageName, vm::back, actions::openNotificationAccess)
         Screen.HeadunitHelp -> {
             val detected by vm.headunit.collectAsStateWithLifecycle()
